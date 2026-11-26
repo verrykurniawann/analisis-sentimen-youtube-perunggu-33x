@@ -1,0 +1,81 @@
+{% extends "layout.html" %}
+{% block header %}Unduhan Laporan{% endblock %}
+{% block content %}
+
+<!-- Hero Card: Download Semua Laporan (Full BAB IV) -->
+<div class="card" style="text-align: center; padding: 36px 24px; margin-bottom: 30px; background: linear-gradient(135deg, rgba(108,92,231,0.08), rgba(9,132,227,0.08)); border: 2px solid var(--primary);">
+    <div style="font-size: 3rem; margin-bottom: 15px;">📚</div>
+    <h2 style="color: #2d3436; margin-bottom: 8px; font-size: 1.5rem;">Laporan Lengkap</h2>
+    <p style="color: #636e72; max-width: 650px; margin: 0 auto 24px auto; line-height: 1.6; font-size: 0.95rem;">
+        Mengunduh seluruh hasil penelitian dalam satu dokumen PDF utuh. Mencakup Informasi Dataset, Evaluasi Model (Naive Bayes), Confusion Matrix, Preprocessing, Hasil Pelabelan IndoBERT, WordCloud, hingga Kesimpulan Analisis.
+    </p>
+    <a href="{{ url_for('download_laporan', jenis='lengkap') }}" class="btn" style="font-size: 1.1rem; padding: 14px 32px; box-shadow: 0 6px 20px rgba(108, 92, 231, 0.3);">
+        📥 Download Semua Laporan (Full PDF)
+    </a>
+</div>
+
+<h3 style="color: #2d3436; margin-bottom: 16px; font-size: 1.1rem; border-left: 4px solid var(--primary); padding-left: 10px;">
+    Unduh Laporan per Modul
+</h3>
+
+<!-- Grid 4 Kartu untuk Laporan Spesifik -->
+<div class="card-grid" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;">
+    
+    <!-- 1. Informasi Dataset -->
+    <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; padding: 24px;">
+        <div>
+            <div style="font-size: 2.2rem; margin-bottom: 12px;">📊</div>
+            <h3 style="color: #2d3436; font-size: 1.1rem; margin-bottom: 8px; text-transform: none;">Informasi Dataset</h3>
+            <p style="color: #636e72; font-size: 0.85rem; line-height: 1.5; margin-bottom: 20px;">
+                Berisi rincian jumlah baris, kolom, ukuran file CSV, serta tabel sampel 10 data awal komentar YouTube yang diupload.
+            </p>
+        </div>
+        <a href="{{ url_for('download_laporan', jenis='dataset') }}" class="btn" style="text-align: center; background: #2d3436; width: 100%;">
+            📄 Download Dataset PDF
+        </a>
+    </div>
+
+    <!-- 2. Hasil Pelabelan IndoBERT -->
+    <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; padding: 24px;">
+        <div>
+            <div style="font-size: 2.2rem; margin-bottom: 12px;">🏷️</div>
+            <h3 style="color: #2d3436; font-size: 1.1rem; margin-bottom: 8px; text-transform: none;">Hasil Pelabelan Sentimen</h3>
+            <p style="color: #636e72; font-size: 0.85rem; line-height: 1.5; margin-bottom: 20px;">
+                Berisi tabel hasil klasifikasi sentimen otomatis (Positif & Negatif) menggunakan model IndoBERT beserta persentasenya.
+            </p>
+        </div>
+        <a href="{{ url_for('download_laporan', jenis='pelabelan') }}" class="btn" style="text-align: center; background: #0984e3; width: 100%;">
+            📄 Download Pelabelan PDF
+        </a>
+    </div>
+
+    <!-- 3. WordCloud & Visualisasi -->
+    <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; padding: 24px;">
+        <div>
+            <div style="font-size: 2.2rem; margin-bottom: 12px;">☁️</div>
+            <h3 style="color: #2d3436; font-size: 1.1rem; margin-bottom: 8px; text-transform: none;">WordCloud & Kata Dominan</h3>
+            <p style="color: #636e72; font-size: 0.85rem; line-height: 1.5; margin-bottom: 20px;">
+                Berisi gambar visualisasi WordCloud sentimen Positif dan Negatif serta daftar peringkat kata yang paling sering muncul.
+            </p>
+        </div>
+        <a href="{{ url_for('download_laporan', jenis='wordcloud') }}" class="btn" style="text-align: center; background: #6c5ce7; width: 100%;">
+            📄 Download WordCloud PDF
+        </a>
+    </div>
+
+    <!-- 4. Kesimpulan & Evaluasi -->
+    <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; padding: 24px;">
+        <div>
+            <div style="font-size: 2.2rem; margin-bottom: 12px;">🎯</div>
+            <h3 style="color: #2d3436; font-size: 1.1rem; margin-bottom: 8px; text-transform: none;">Kesimpulan Analisis</h3>
+            <p style="color: #636e72; font-size: 0.85rem; line-height: 1.5; margin-bottom: 20px;">
+                Berisi ringkasan eksekutif hasil penelitian, metrik akurasi Naive Bayes, dan kesimpulan akhir untuk skripsi.
+            </p>
+        </div>
+        <a href="{{ url_for('download_laporan', jenis='kesimpulan') }}" class="btn" style="text-align: center; background: #00b894; width: 100%;">
+            📄 Download Kesimpulan PDF
+        </a>
+    </div>
+
+</div>
+{% endblock %}

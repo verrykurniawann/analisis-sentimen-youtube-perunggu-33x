@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisis Sentimen</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            <div class="sidebar-brand">
+                <img src="{{ url_for('static', filename='images/youtube_logo.png') }}" alt="Logo YouTube" class="brand-logo">
+                <span>ANALISIS SENTIMEN</span>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a></li>
+                <li><a href="{{ url_for('upload_dataset') }}" class="{% if request.endpoint == 'upload_dataset' %}active{% endif %}">Upload Dataset</a></li>
+                <li><a href="{{ url_for('auto_labeling') }}" class="{% if request.endpoint == 'auto_labeling' %}active{% endif %}">Auto Labeling</a></li>
+                <li><a href="{{ url_for('preprocessing') }}" class="{% if request.endpoint == 'preprocessing' %}active{% endif %}">Preprocessing</a></li>
+                <li><a href="{{ url_for('tfidf') }}" class="{% if request.endpoint == 'tfidf' %}active{% endif %}">TF-IDF Features</a></li>
+                <li><a href="{{ url_for('split_data') }}" class="{% if request.endpoint == 'split_data' %}active{% endif %}">Pembagian Data</a></li>
+                <li><a href="{{ url_for('model_evaluation') }}" class="{% if request.endpoint == 'model_evaluation' %}active{% endif %}">Model & Evaluasi</a></li>
+                <li><a href="{{ url_for('hasil_analisis') }}" class="{% if request.endpoint == 'hasil_analisis' %}active{% endif %}">Hasil Analisis</a></li>
+                <li><a href="{{ url_for('laporan') }}" class="{% if request.endpoint == 'laporan' %}active{% endif %}">Laporan PDF</a></li>
+            </ul>
+        </div>
+
+        <!-- MAIN CONTENT AREA -->
+        <div class="main-content">
+            <div class="topbar">
+                <h2>{% block header %}Dashboard{% endblock %}</h2>
+                <div class="user-profile">
+                </div>
+            </div>
+            <div class="content-body">
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

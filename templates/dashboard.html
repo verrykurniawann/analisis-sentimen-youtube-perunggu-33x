@@ -1,0 +1,77 @@
+{% extends "layout.html" %}
+{% block header %}Dashboard Utama Penelitian{% endblock %}
+{% block content %}
+<div class="card-grid">
+    <div class="card">
+        <h3>Total Dataset</h3>
+        <div class="value">{{ stats.total_data }}</div>
+    </div>
+    <div class="card">
+        <h3>Sentimen Positif</h3>
+        <div class="value" style="color: #6c5ce7;">{{ stats.positive }}</div>
+    </div>
+    <div class="card">
+        <h3>Sentimen Negatif</h3>
+        <div class="value" style="color: #0984e3;">{{ stats.negative }}</div>
+    </div>
+    <div class="card">
+        <h3>Accuracy Score</h3>
+        <div class="value">{{ stats.accuracy }}</div>
+    </div>
+    <div class="card">
+        <h3>Precision Score</h3>
+        <div class="value">{{ stats.precision }}</div>
+    </div>
+    <div class="card">
+        <h3>Recall Score</h3>
+        <div class="value">{{ stats.recall }}</div>
+    </div>
+    <div class="card">
+        <h3>F1 Score</h3>
+        <div class="value">{{ stats.f1 }}</div>
+    </div>
+    <div class="card">
+        <h3>Status Model</h3>
+        <div class="value" style="font-size: 1.2rem; margin-top: 10px;">{{ stats.model_status }}</div>
+    </div>
+</div>
+
+{% if charts.pie %}
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+    <div class="card" style="text-align: center;">
+        <h3>Distribusi Sentimen (Pie Chart)</h3>
+        <img src="data:image/png;base64,{{ charts.pie }}" style="max-width: 100%; height: auto;">
+    </div>
+    <div class="card" style="text-align: center;">
+        <h3>Distribusi Sentimen (Bar Chart)</h3>
+        <img src="data:image/png;base64,{{ charts.bar }}" style="max-width: 100%; height: auto;">
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <h3>Preview Dataset</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Komentar YouTube</th>
+                {% if stats.preview and 'sentiment' in stats.preview[0] %}
+                <th>Sentiment</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in stats.preview %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ row.comment }}</td>
+                {% if 'sentiment' in row %}
+                <td><b>{{ row.sentiment }}</b></td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

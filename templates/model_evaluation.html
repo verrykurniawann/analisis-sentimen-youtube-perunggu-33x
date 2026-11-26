@@ -1,0 +1,159 @@
+{% extends "layout.html" %}
+{% block header %}Evaluasi Model (TF-IDF + Multinomial Naive Bayes){% endblock %}
+{% block content %}
+
+<!-- PERISAI PENGAMAN: CEK APAKAH MODEL SUDAH DILATIH ATAU BELUM -->
+{% if not info or not info.accuracy %}
+<div class="card" style="text-align: center; padding: 50px 20px; border: 2px dashed #d63031; background: #fff5f5; border-radius: 10px;">
+    <div style="font-size: 3.5rem; margin-bottom: 15px;">⚠️</div>
+    <h2 style="color: #d63031; margin-bottom: 10px;">Data Evaluasi Model Belum Tersedia!</h2>
+    <p style="color: #636e72; max-width: 550px; margin: 0 auto 25px auto; line-height: 1.6; font-size: 0.95rem;">
+        Server baru saja direstart atau dataset belum dilatih, sehingga memori model di RAM masih kosong. Silakan buka menu <b>Dashboard</b> atau <b>Upload Dataset</b> terlebih dahulu agar sistem melatih model Naive Bayes secara otomatis.
+    </p>
+    <a href="{{ url_for('dashboard') }}" class="btn" style="background: var(--primary); padding: 12px 28px; font-size: 1rem; text-decoration: none; color: white; border-radius: 6px; display: inline-block;">
+        🔄 Buka Dashboard Sekarang
+    </a>
+</div>
+
+{% else %}
+<!-- KONTEN EVALUASI UTAMA (HANYA MUNCUL JIKA DATA SUDAH SIAP DI RAM) -->
+
+<!-- KARTU RINGKASAN INTEGRASI TF-IDF & NAIVE BAYES -->
+<div class="card" style="margin-bottom: 25px; background: linear-gradient(135deg, rgba(108,92,231,0.08), rgba(9,132,227,0.08)); border-left: 5px solid var(--primary);">
+    <div style="display: flex; align-items: center; gap: 15px;">
+        <div style="font-size: 2.5rem;">⚙️</div>
+        <div>
+            <h3 style="color: #2d3436; margin-bottom: 5px; font-size: 1.15rem;">Spesifikasi Pengujian Model</h3>
+            <p style="color: #636e72; font-size: 0.9rem; line-height: 1.5; margin: 0;">
+                Model diklasifikasikan menggunakan algoritma <b>Multinomial Naive Bayes</b> yang dilatih berdasarkan ekstraksi fitur bobot kata <b>TF-IDF</b>. 
+                Total fitur (kata unik) yang digunakan sebagai prediktor adalah <b>{{ info.vocab_size|default(0) }} Vocabulary</b> dari total data latih sebanyak <b>{{ info.train_size|default(0) }} baris</b> dan data uji <b>{{ info.test_size|default(0) }} baris</b>.
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- GRID METRIK UTAMA -->
+<div class="card-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 25px;">
+    <div class="card" style="text-align: center; padding: 20px;">
+        <h3 style="font-size: 0.9rem; color: #636e72; margin-bottom: 8px;">Accuracy (Akurasi)</h3>
+        <div class="value" style="font-size: 1.8rem; color: #6c5ce7;">{{ "%.2f"|format((info.accuracy|default(0)) * 100) }}%</div>
+        <span style="font-size: 0.75rem; color: #00b894; font-weight: bold;">✔ Weighted Avg</span>
+    </div>
+    <div class="card" style="text-align: center; padding: 20px;">
+        <h3 style="font-size: 0.9rem; color: #636e72; margin-bottom: 8px;">Precision (Presisi)</h3>
+        <div class="value" style="font-size: 1.8rem; color: #0984e3;">{{ "%.2f"|format((info.precision|default(0)) * 100) }}%</div>
+        <span style="font-size: 0.75rem; color: #636e72;">Ketepatan Prediksi</span>
+    </div>
+    <div class="card" style="text-align: center; padding: 20px;">
+        <h3 style="font-size: 0.9rem; color: #636e72; margin-bottom: 8px;">Recall (Sensitivitas)</h3>
+        <div class="value" style="font-size: 1.8rem; color: #00b894;">{{ "%.2f"|format((info.recall|default(0)) * 100) }}%</div>
+        <span style="font-size: 0.75rem; color: #636e72;">Kemampuan Deteksi</span>
+    </div>
+    <div class="card" style="text-align: center; padding: 20px;">
+        <h3 style="font-size: 0.9rem; color: #636e72; margin-bottom: 8px;">F1-Score (Harmonic Mean)</h3>
+        <div class="value" style="font-size: 1.8rem; color: #e84393;">{{ "%.2f"|format((info.f1|default(0)) * 100) }}%</div>
+        <span style="font-size: 0.75rem; color: #636e72;">Keseimbangan Model</span>
+    </div>
+</div>
+
+<!-- TABEL CLASSIFICATION REPORT (KHUSUS PEMBAHASAN BAB IV) -->
+{% if info.classification_report %}
+<div class="card" style="margin-bottom: 25px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+        <div>
+            <h3 style="color: #2d3436; font-size: 1.1rem; margin: 0;">Rincian Evaluasi per Kelas Sentimen (Classification Report)</h3>
+            <p style="color: #636e72; font-size: 0.85rem; margin: 4px 0 0 0;">Tabel ini dapat langsung disalin ke dalam pembahasan.</p>
+        </div>
+        <span style="background: #e8f5e9; color: #2e7d32; padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; font-weight: bold;">Scikit-Learn Standard</span>
+    </div>
+    
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Kelas Sentimen / Metrik</th>
+                    <th style="text-align: center;">Precision</th>
+                    <th style="text-align: center;">Recall</th>
+                    <th style="text-align: center;">F1-Score</th>
+                    <th style="text-align: center;">Support (Jumlah Data Uji)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Kelas Positif -->
+                <tr>
+                    <td style="font-weight: bold; color: #6c5ce7;">Sentimen Positif</td>
+                    <td style="text-align: center; font-family: monospace;">{{ "%.4f"|format(info.classification_report['positif']['precision']|default(0)) }}</td>
+                    <td style="text-align: center; font-family: monospace;">{{ "%.4f"|format(info.classification_report['positif']['recall']|default(0)) }}</td>
+                    <td style="text-align: center; font-family: monospace; font-weight: bold; color: #00b894;">{{ "%.4f"|format(info.classification_report['positif']['f1-score']|default(0)) }}</td>
+                    <td style="text-align: center;">{{ info.classification_report['positif']['support']|default(0) }}</td>
+                </tr>
+                <!-- Kelas Negatif -->
+                <tr>
+                    <td style="font-weight: bold; color: #0984e3;">Sentimen Negatif</td>
+                    <td style="text-align: center; font-family: monospace;">{{ "%.4f"|format(info.classification_report['negatif']['precision']|default(0)) }}</td>
+                    <td style="text-align: center; font-family: monospace;">{{ "%.4f"|format(info.classification_report['negatif']['recall']|default(0)) }}</td>
+                    <td style="text-align: center; font-family: monospace; font-weight: bold; color: #00b894;">{{ "%.4f"|format(info.classification_report['negatif']['f1-score']|default(0)) }}</td>
+                    <td style="text-align: center;">{{ info.classification_report['negatif']['support']|default(0) }}</td>
+                </tr>
+                <!-- Macro Average -->
+                <tr style="background: #f8fafc; border-top: 2px solid #dfe6e9;">
+                    <td style="font-weight: bold; color: #2d3436;">Macro Average</td>
+                    <td style="text-align: center; font-family: monospace;">{{ "%.4f"|format(info.classification_report['macro avg']['precision']|default(0)) }}</td>
+                    <td style="text-align: center; font-family: monospace;">{{ "%.4f"|format(info.classification_report['macro avg']['recall']|default(0)) }}</td>
+                    <td style="text-align: center; font-family: monospace; font-weight: bold;">{{ "%.4f"|format(info.classification_report['macro avg']['f1-score']|default(0)) }}</td>
+                    <td style="text-align: center; font-weight: bold;">{{ info.test_size|default(0) }}</td>
+                </tr>
+                <!-- Weighted Average -->
+                <tr style="background: rgba(108,92,231,0.05); font-weight: bold;">
+                    <td style="color: var(--primary);">Weighted Average (Bobot Rata-rata)</td>
+                    <td style="text-align: center; font-family: monospace; color: var(--primary);">{{ "%.4f"|format(info.classification_report['weighted avg']['precision']|default(0)) }}</td>
+                    <td style="text-align: center; font-family: monospace; color: var(--primary);">{{ "%.4f"|format(info.classification_report['weighted avg']['recall']|default(0)) }}</td>
+                    <td style="text-align: center; font-family: monospace; color: #00b894; font-size: 1.05rem;">{{ "%.4f"|format(info.classification_report['weighted avg']['f1-score']|default(0)) }}</td>
+                    <td style="text-align: center; color: var(--primary);">{{ info.test_size|default(0) }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<!-- CONFUSION MATRIX HEATMAP & PENJELASAN -->
+<div class="card-grid" style="grid-template-columns: 1fr 1fr; gap: 25px;">
+    <!-- Visualisasi Heatmap -->
+    <div class="card" style="text-align: center;">
+        <h3 style="color: #2d3436; margin-bottom: 15px;">Confusion Matrix Heatmap</h3>
+        {% if info.cm_image %}
+        <img src="data:image/png;base64,{{ info.cm_image }}" alt="Confusion Matrix" style="max-width: 100%; height: auto; border-radius: 8px; border: 1px solid #dfe6e9;">
+        {% else %}
+        <p style="color: #b2bec3; padding: 40px 0;">Visualisasi tidak tersedia.</p>
+        {% endif %}
+    </div>
+
+    <!-- Analisis Confusion Matrix untuk BAB IV -->
+    <div class="card" style="display: flex; flex-direction: column; justify-content: center;">
+        <h3 style="color: #2d3436; margin-bottom: 12px;">Bedah Hasil Confusion Matrix</h3>
+        <p style="color: #636e72; font-size: 0.9rem; line-height: 1.6; margin-bottom: 15px;">
+            Berdasarkan pengujian terhadap <b>{{ info.test_size|default(0) }} data uji</b> menggunakan bobot fitur TF-IDF, distribusi prediksi Naive Bayes terbagi menjadi:
+        </p>
+        
+        {% if info.confusion_matrix %}
+        <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem;">
+            <li style="padding: 10px; background: #e8f5e9; border-left: 4px solid #2e7d32; border-radius: 4px; color: #1b5e20;">
+                <b>True Positive (TP) = {{ info.confusion_matrix[0][0] }}:</b> Komentar aktual POSITIF yang berhasil diprediksi dengan tepat sebagai POSITIF.
+            </li>
+            <li style="padding: 10px; background: #e3f2fd; border-left: 4px solid #1565c0; border-radius: 4px; color: #0d47a1;">
+                <b>True Negative (TN) = {{ info.confusion_matrix[1][1] }}:</b> Komentar aktual NEGATIF yang berhasil diprediksi dengan tepat sebagai NEGATIF.
+            </li>
+            <li style="padding: 10px; background: #ffebee; border-left: 4px solid #c62828; border-radius: 4px; color: #b71c1c;">
+                <b>False Negative (FN) = {{ info.confusion_matrix[0][1] }}:</b> Komentar POSITIF namun keliru diprediksi sebagai NEGATIF (*Type II Error*).
+            </li>
+            <li style="padding: 10px; background: #fff3e0; border-left: 4px solid #ef6c00; border-radius: 4px; color: #e65100;">
+                <b>False Positive (FP) = {{ info.confusion_matrix[1][0] }}:</b> Komentar NEGATIF namun keliru diprediksi sebagai POSITIF (*Type I Error*).
+            </li>
+        </ul>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

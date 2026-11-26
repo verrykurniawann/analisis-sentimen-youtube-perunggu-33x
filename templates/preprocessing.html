@@ -1,0 +1,38 @@
+{% extends "layout.html" %}
+{% block header %}Text Preprocessing Pipeline{% endblock %}
+{% block content %}
+<div class="card" style="margin-bottom: 24px;">
+    <h3>Tahapan Preprocessing</h3>
+    <p style="margin-top: 8px; color: #636e72;">Pipeline berurutan: <b>Cleaning</b> -> <b>Case Folding</b> -> <b>Tokenizing</b> -> <b>Stopword Removal</b> -> <b>Stemming</b> (Tanpa Normalisasi, Lemmatization, maupun SMOTE).</p>
+</div>
+
+<div class="card">
+    <h3>Hasil Preprocessing Dataset</h3>
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th style="min-width: 180px;">Sebelum (Raw)</th>
+                    <th style="min-width: 160px;">Cleaning</th>
+                    <th style="min-width: 160px;">Case Folding</th>
+                    <th style="min-width: 160px;">Tokenizing</th>
+                    <th style="min-width: 180px;">Stopword Removal</th>
+                    <th style="min-width: 180px;">Stemming</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in data %}
+                <tr>
+                    <td style="color: #2d3436; font-size: 0.85rem;">{{ row.comment }}</td>
+                    <td style="color: #2d3436; font-size: 0.85rem;">{{ row.cleaned }}</td>
+                    <td style="color: #2d3436; font-size: 0.85rem;">{{ row.case_folded }}</td>
+                    <td style="color: #0984e3; font-size: 0.85rem; font-family: monospace;">{{ row.tokenized }}</td>
+                    <td style="color: #2d3436; font-size: 0.85rem; font-family: monospace;">{{ row.stopword_removed }}</td>
+                    <td style="color: #6c5ce7; font-size: 0.85rem; font-weight: bold;">{{ row.stemmed }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

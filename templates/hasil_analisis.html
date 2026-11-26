@@ -1,0 +1,44 @@
+{% extends "layout.html" %}
+{% block header %}Hasil Analisis & Visualisasi Sentimen{% endblock %}
+{% block content %}
+<div class="card-grid">
+    <div class="card">
+        <h3>Total Dataset</h3>
+        <div class="value">{{ stats.total }}</div>
+    </div>
+    <div class="card">
+        <h3>Sentimen Positif</h3>
+        <div class="value" style="color: #6c5ce7;">{{ stats.positive }}</div>
+    </div>
+    <div class="card">
+        <h3>Sentimen Negatif</h3>
+        <div class="value" style="color: #0984e3;">{{ stats.negative }}</div>
+    </div>
+    <div class="card">
+        <h3>Sentimen Dominan</h3>
+        <div class="value" style="color: #2d3436;">{{ stats.dominant }}</div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+    {% if info.wc_pos %}
+    <div class="card" style="text-align: center;">
+        <h3>WordCloud Positif</h3>
+        <img src="data:image/png;base64,{{ info.wc_pos }}" style="max-width: 100%;">
+    </div>
+    {% endif %}
+    {% if info.wc_neg %}
+    <div class="card" style="text-align: center;">
+        <h3>WordCloud Negatif</h3>
+        <img src="data:image/png;base64,{{ info.wc_neg }}" style="max-width: 100%;">
+    </div>
+    {% endif %}
+</div>
+
+<div class="card" style="background: linear-gradient(135deg, rgba(108,92,231,0.05), rgba(9,132,227,0.05)); border: 1px solid var(--primary);">
+    <h3 style="color: var(--primary);">KESIMPULAN ANALISIS</h3>
+    <p style="margin-top: 12px; font-size: 1.1rem; line-height: 1.6;">
+        "Sebagian besar komentar pengguna YouTube terhadap lagu '33X' Band Perunggu memiliki sentimen <b>{{ stats.dominant.lower() }}</b> berdasarkan hasil pemodelan menggunakan metode Multinomial Naive Bayes dan auto labeling IndoBERT."
+    </p>
+</div>
+{% endblock %}

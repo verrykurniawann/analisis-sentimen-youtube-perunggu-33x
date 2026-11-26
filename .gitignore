@@ -1,0 +1,63 @@
+
+# ==============================
+# PYTHON
+# ==============================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# ==============================
+# VIRTUAL ENVIRONMENT
+# ==============================
+venv/
+env/
+.venv/
+
+# ==============================
+# ENVIRONMENT & SECRET
+# ==============================
+.env
+.env.*
+!.env.example
+
+# ==============================
+# IDE / EDITOR
+# ==============================
+.vscode/
+.idea/
+
+# ==============================
+# OPERATING SYSTEM
+# ==============================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==============================
+# TEMPORARY FILES
+# ==============================
+*.log
+*.tmp
+
+# ==============================
+# DATASET
+# ==============================
+dataset/*.csv
+dataset/*.xlsx
+uploads/*.csv
+uploads/*.xlsx
+static/dataset/*.csv
+static/dataset/*.xlsx
+
+# ==============================
+# GENERATED REPORTS
+# ==============================
+reports/*.pdf
+static/pdf/*.pdf
+
+# ==============================
+# MODEL CACHE
+# ==============================
+.cache/
+huggingface/

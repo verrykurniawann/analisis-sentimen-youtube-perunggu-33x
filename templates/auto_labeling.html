@@ -1,0 +1,49 @@
+{% extends "layout.html" %}
+{% block header %}Auto Labeling Sentimen{% endblock %}
+{% block content %}
+<div class="card-grid">
+    <div class="card">
+        <h3>Total Sentimen Positif</h3>
+        <div class="value" style="color: #6c5ce7;">{{ charts.pos }} ({{ charts.pos_pct }}%)</div>
+    </div>
+    <div class="card">
+        <h3>Total Sentimen Negatif</h3>
+        <div class="value" style="color: #0984e3;">{{ charts.neg }} ({{ charts.neg_pct }}%)</div>
+    </div>
+</div>
+
+{% if charts.pie %}
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+    <div class="card" style="text-align: center;">
+        <h3>Pie Chart Sentimen</h3>
+        <img src="data:image/png;base64,{{ charts.pie }}" style="max-width: 100%;">
+    </div>
+    <div class="card" style="text-align: center;">
+        <h3>Bar Chart Sentimen</h3>
+        <img src="data:image/png;base64,{{ charts.bar }}" style="max-width: 100%;">
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <h3>Preview Hasil Auto Labeling (Kolom Baru: sentiment)</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Komentar YouTube</th>
+                <th>Sentiment (IndoBERT)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in data %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ row.comment }}</td>
+                <td><b>{{ row.sentiment }}</b></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

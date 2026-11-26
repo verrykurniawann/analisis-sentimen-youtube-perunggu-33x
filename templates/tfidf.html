@@ -1,0 +1,121 @@
+{% extends "layout.html" %}
+{% block header %}Ekstraksi Fitur & Perhitungan TF-IDF{% endblock %}
+{% block content %}
+
+<!-- Summary Cards -->
+<div class="card-grid">
+    <div class="card">
+        <h3>Total Vocabulary</h3>
+        <div class="value">{{ info.vocab_size|default(0) }}</div>
+    </div>
+    <div class="card">
+        <h3>Jumlah Feature</h3>
+        <div class="value">{{ info.feature_count|default(0) }}</div>
+    </div>
+    <div class="card">
+        <h3>Shape Matrix TF-IDF</h3>
+        <div class="value" style="font-size: 1.4rem; margin-top: 5px;">{{ info.shape|default('-') }}</div>
+    </div>
+</div>
+
+<!-- BEDAH PERHITUNGAN MANUAL (STUDI KASUS DOKUMEN 1) -->
+{% if calc_details %}
+<div class="card" style="margin-bottom: 24px; border: 1px solid var(--primary); background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(244,247,252,0.95));">
+    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+        <span style="font-size: 1.8rem;">🔬</span>
+        <div>
+            <h2 style="color: #2d3436; font-size: 1.15rem;">Bedah Perhitungan Manual TF-IDF (Studi Kasus Dokumen Ke-1)</h2>
+            <p style="color: #636e72; font-size: 0.85rem;">Validasi perhitungan langkah demi langkah algoritma untuk kebutuhan lampiran dan pembuktian BAB IV Skripsi.</p>
+        </div>
+    </div>
+
+    <!-- Kotak Sampel Dokumen -->
+    <div style="background: #ffffff; padding: 16px; border-radius: 10px; border-left: 4px solid var(--primary); margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.03);">
+        <div style="margin-bottom: 8px;">
+            <span style="font-size: 0.75rem; font-weight: bold; background: #dfe6e9; color: #2d3436; padding: 3px 8px; border-radius: 4px;">TEKS ASLI (DOKUMEN 1)</span>
+            <p style="margin-top: 6px; font-size: 0.95rem; color: #2d3436; font-style: italic;">"{{ info.sample_doc_text }}"</p>
+        </div>
+        <div style="margin-top: 12px; padding-top: 12px; border-top: 1px dashed #dfe6e9;">
+            <span style="font-size: 0.75rem; font-weight: bold; background: rgba(108,92,231,0.15); color: var(--primary); padding: 3px 8px; border-radius: 4px;">HASIL STEMMING (INPUT TF-IDF)</span>
+            <p style="margin-top: 6px; font-size: 0.95rem; color: var(--primary); font-weight: 600; font-family: monospace;">{{ info.sample_doc_stemmed }}</p>
+        </div>
+    </div>
+
+    <!-- Tabel Rincian Perhitungan D1 -->
+    <h3 style="margin-bottom: 12px; color: #2d3436; font-size: 0.95rem;">Tabel Rincian Pembobotan Kata pada Dokumen 1 (D1):</h3>
+    <div style="overflow-x: auto; margin-bottom: 20px;">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 40px; text-align: center;">No</th>
+                    <th>Term (Kata Unik)</th>
+                    <th style="text-align: center;">TF <br><span style="font-size:0.75rem; font-weight:normal;">(Frekuensi d)</span></th>
+                    <th style="text-align: center;">DF <br><span style="font-size:0.75rem; font-weight:normal;">(Muncul di N Dok)</span></th>
+                    <th style="text-align: center;">Nilai IDF <br><span style="font-size:0.75rem; font-weight:normal;">ln((1+N)/(1+DF))+1</span></th>
+                    <th style="text-align: center;">TF × IDF <br><span style="font-size:0.75rem; font-weight:normal;">(Mentah)</span></th>
+                    <th style="text-align: center;">Bobot Akhir TF-IDF <br><span style="font-size:0.75rem; font-weight:normal;">(L2-Normalized)</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in calc_details %}
+                <tr>
+                    <td style="text-align: center; color: #636e72;">{{ row.no }}</td>
+                    <td style="font-weight: bold; color: var(--primary); font-family: monospace; font-size: 0.95rem;">{{ row.term }}</td>
+                    <td style="text-align: center; font-weight: 600; color: #2d3436;">{{ row.tf }}</td>
+                    <td style="text-align: center; color: #0984e3;">{{ row.df }} <span style="font-size:0.75rem; color:#636e72;">/ {{ info.total_docs|default(0) }}</span></td>
+                    <td style="text-align: center; font-family: monospace; color: #2d3436;">{{ "%.4f"|format(row.idf|default(0)) }}</td>
+                    <td style="text-align: center; font-family: monospace; color: #e84393; font-weight: 600;">{{ "%.4f"|format(row.raw_tfidf|default(0)) }}</td>
+                    <td style="text-align: center; font-weight: bold; color: #00b894; font-size: 1rem; background: rgba(0,184,148,0.08);">{{ "%.4f"|format(row.tfidf|default(0)) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Catatan Akademik / Pembelaan Sidang & Penjelasan L2 Norm -->
+    <div style="background: #f8fafc; border: 1px solid #dfe6e9; padding: 16px; border-radius: 8px; font-size: 0.85rem; line-height: 1.6; color: #636e72;">
+        <b style="color: #2d3436; font-size: 0.9rem;">💡 Penurunan Rumus & Tahapan Pembuktian Matematis BAB IV:</b><br>
+        1. <b>Term Frequency (TF):</b> Mengukur jumlah kemunculan kata pada dokumen mentah (D1).<br>
+        2. <b>Inverse Document Frequency (IDF):</b> Menggunakan rumus <i>Smooth IDF</i> Scikit-Learn: $IDF(t) = \ln\left(\frac{1 + N}{1 + DF(t)}\right) + 1$.<br>
+        3. <b>Perkalian Mentah ($TF \times IDF$):</b> Mengalikan nilai $TF$ dengan $IDF$ untuk setiap term.<br>
+        4. <b>Faktor Normalisasi L2 (Euclidean Norm):</b> &radic;&sum;(TF &times; IDF)&sup2; = <b>{{ "%.4f"|format(info.l2_norm|default(1.0)) }}</b><br>
+        5. <b>Bobot Akhir TF-IDF:</b> Bobot Mentah / L2 Norm. {% if calc_details and calc_details[0] %}(Contoh kata <code>{{ calc_details[0].term }}</code>: {{ "%.4f"|format(calc_details[0].raw_tfidf|default(0)) }} / {{ "%.4f"|format(info.l2_norm|default(1.0)) }} = <b>{{ "%.4f"|format(calc_details[0].tfidf|default(0)) }}</b>){% endif %}
+    </div>
+</div>
+{% endif %}
+
+<!-- PREVIEW MATRIKS KESELURUHAN -->
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+        <h3 style="color: #2d3436; margin: 0;">Preview Matriks Pembobotan TF-IDF (10 Fitur Dominan x 10 Dokumen Pertama)</h3>
+        <span style="background: rgba(0,184,148,0.1); color: #00b894; font-size: 0.75rem; padding: 4px 10px; border-radius: 4px; font-weight: bold;">Top Fitur Dominan</span>
+    </div>
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Dokumen</th>
+                    {% if info.features_sample %}
+                        {% for f in info.features_sample %}
+                        <th style="text-align: center; color: var(--primary); font-family: monospace;">{{ f }}</th>
+                        {% endfor %}
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in preview %}
+                <tr>
+                    <td style="font-weight: bold; color: #636e72;">Dokumen {{ loop.index }}</td>
+                    {% for val in row.values() %}
+                    <td style="text-align: center; font-family: monospace; {% if val > 0 %}font-weight: bold; color: #00b894; background: rgba(0,184,148,0.05);{% else %}color: #b2bec3;{% endif %}">
+                        {{ "%.3f"|format(val) }}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

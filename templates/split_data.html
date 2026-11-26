@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% block header %}Pembagian Data (Train / Test Split){% endblock %}
+{% block content %}
+<div class="card-grid">
+    <div class="card" style="text-align: center;">
+        <h3>80% Training Data</h3>
+        <div class="value" style="color: #6c5ce7; font-size: 2.5rem; margin-top: 15px;">{{ info.train_size }} Data</div>
+    </div>
+    <div class="card" style="text-align: center;">
+        <h3>20% Testing Data</h3>
+        <div class="value" style="color: #0984e3; font-size: 2.5rem; margin-top: 15px;">{{ info.test_size }} Data</div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Informasi Parameter Pembagian</h3>
+    <p style="margin-top: 10px; line-height: 1.6;">
+        Menggunakan function <code>train_test_split()</code> dari pustaka Scikit-Learn dengan parameter rasio <b>test_size = 0.2</b> dan <b>random_state = 42</b> untuk memastikan reproduksibilitas hasil penelitian pada skripsi Anda. Total dataset keseluruhan: <b>{{ info.total }}</b> baris.
+    </p>
+</div>
+{% endblock %}
